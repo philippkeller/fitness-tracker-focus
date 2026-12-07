@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # full history: the build number is the commit count
 
       - name: Build and install
         run: scripts/deploy.sh "${{ inputs.targets || 'all' }}"

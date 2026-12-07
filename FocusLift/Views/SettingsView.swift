@@ -106,6 +106,13 @@ struct SettingsView: View {
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
+
+                Section {
+                    LabeledContent("Version", value: BuildInfo.version)
+                    LabeledContent("Built", value: BuildInfo.date)
+                } header: {
+                    Text("About")
+                }
             }
             .navigationTitle("Settings")
             .onAppear {
@@ -170,4 +177,20 @@ struct SettingsView: View {
             }
         }
     }
+}
+
+/// Written by the "Read .env" build phase: version (commit count), commit hash, build date.
+enum BuildInfo {
+    private static let lines: [String] = {
+        guard let url = Bundle.main.url(forResource: "build-info", withExtension: "txt"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
+        return text.components(separatedBy: "\n")
+    }()
+
+    static var version: String {
+        guard lines.count >= 2 else { return "unknown" }
+        return "\(lines[0]) · \(lines[1])"
+    }
+
+    static var date: String { lines.count >= 3 ? lines[2] : "unknown" }
 }
